@@ -1,0 +1,101 @@
+name: Spiegeln
+
+# Holt genau die Dateien, auf die die Vorleser-App sich verlaesst, und legt sie
+# dauerhaft hier ab - mit Pruefsumme je Datei.
+#
+# Wogegen das hilft: nicht gegen Verfaelschung (jede Adresse ist auf einen
+# unveraenderlichen Commit festgeschrieben), sondern gegen Verschwinden. Das
+# Werkzeug, das Kyutai in ihrer eigenen README verlinkt, antwortet heute schon
+# mit 404. Was hier liegt, kann niemand mehr loeschen.
+#
+# Was hier NICHT liegt: das umgebaute deutsche Modell. Es entsteht in einem
+# Ablauf des privaten Repositorys Razzador/Smashed-Cloud, und ein Ablauf kommt
+# nur an sein eigenes Repository heran. Dort ist es als Veroeffentlichung
+# gesichert; siehe README.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'quellen.json'
+      - '.github/workflows/spiegeln.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  spiegeln:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Dateien holen und Pruefsummen rechnen
+        run: |
+          set -eu
+          mkdir -p aus
+          python3 - <<'PY'
+          import json, hashlib, pathlib, subprocess, sys
+
+          quellen = json.loads(pathlib.Path("quellen.json").read_text(encoding="utf-8"))["dateien"]
+          summen, fehler = [], []
+          for i, q in enumerate(quellen, 1):
+              ziel = pathlib.Path("aus") / q["ziel"]
+              print(f"[{i}/{len(quellen)}] {q['ziel']}", flush=True)
+              lauf = subprocess.run(
+                  ["curl", "-fsSL", "--retry", "3", "--max-time", "300", "-o", str(ziel), q["url"]],
+                  capture_output=True, text=True,
+              )
+              if lauf.returncode != 0 or not ziel.exists():
+                  fehler.append(f"{q['ziel']}: {lauf.stderr.strip() or 'nicht geholt'}")
+                  continue
+              summe = hashlib.sha256(ziel.read_bytes()).hexdigest()
+              summen.append((summe, q["ziel"], ziel.stat().st_size))
+
+          pathlib.Path("aus/SHA256SUMS").write_text(
+              "".join(f"{s}  {n}\n" for s, n, _ in summen), encoding="utf-8")
+          gesamt = sum(g for _, _, g in summen)
+          print(f"\n{len(summen)} Dateien, {gesamt/1048576:.0f} MiB")
+          if fehler:
+              print("::error::Nicht geholt: " + " | ".join(fehler))
+              sys.exit(1)
+          PY
+
+      - name: Gegen den letzten Spiegel vergleichen
+        # Eine Datei, die sich unter derselben festgeschriebenen Adresse
+        # geaendert hat, darf es nicht geben. Gaebe es sie doch, waere das der
+        # Alarm, auf den es ankommt.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          if gh release download --repo "${{ github.repository }}" --pattern SHA256SUMS -O alt.txt 2>/dev/null; then
+            if diff -u alt.txt aus/SHA256SUMS > unterschied.txt; then
+              echo "Unveraendert gegenueber dem letzten Spiegel."
+            else
+              echo "::warning::Pruefsummen weichen vom letzten Spiegel ab:"
+              cat unterschied.txt
+            fi
+          else
+            echo "Erster Spiegel - nichts zu vergleichen."
+          fi
+
+      - name: Veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          marke="spiegel-${{ github.run_number }}"
+          {
+            sed -n '/^## Was hier liegt/,$p' README.md
+            echo
+            echo "## Pruefsummen dieses Spiegels"
+            echo
+            echo '```'
+            cat aus/SHA256SUMS
+            echo '```'
+          } > hinweis.md
+          gh release create "$marke" aus/* \
+            --repo "${{ github.repository }}" \
+            --title "Spiegel ${{ github.run_number }}" \
+            --notes-file hinweis.md
+          echo "Veroeffentlicht als $marke"

@@ -1,0 +1,355 @@
+{
+  "hinweis": "Was gespiegelt wird. Jede Adresse ist auf einen Commit festgeschrieben, nicht auf 'neueste' - ein Commit bei Hugging Face ist unveraenderlich. Aendert jemand das Repository morgen, aendert er nicht, was hier liegt.",
+  "dateien": [
+    {
+      "ziel": "english_2026-04--bundle.json",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/bundle.json",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--tokenizer.model",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/tokenizer.model",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--bos_before_voice.npy",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/bos_before_voice.npy",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--flow_lm_main_int8.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/flow_lm_main_int8.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--flow_lm_flow_int8.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/flow_lm_flow_int8.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--mimi_decoder.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/mimi_decoder.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--text_conditioner.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/text_conditioner.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "english_2026-04--mimi_encoder.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/mimi_encoder.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--bundle.json",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/bundle.json",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--tokenizer.model",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/tokenizer.model",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--bos_before_voice.npy",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/bos_before_voice.npy",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--flow_lm_main_int8.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/flow_lm_main_int8.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--flow_lm_flow_int8.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/flow_lm_flow_int8.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--mimi_decoder.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/mimi_decoder.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--text_conditioner.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/text_conditioner.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "german--mimi_encoder.onnx",
+      "url": "https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/german/mimi_encoder.onnx",
+      "herkunft": "KevinAHM/pocket-tts-onnx (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--alba.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/alba.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--anna.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/anna.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--azelma.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/azelma.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--bill_boerst.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/bill_boerst.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--caro_davy.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/caro_davy.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--charles.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/charles.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--cosette.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/cosette.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--daan.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/daan.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--eponine.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/eponine.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--estelle.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/estelle.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--eve.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/eve.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--fantine.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/fantine.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--george.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/george.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--giovanni.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/giovanni.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--jane.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/jane.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--javert.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/javert.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--jean.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/jean.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--juergen.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/juergen.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--lola.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/lola.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--marius.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/marius.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--mary.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/mary.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--michael.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/michael.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--paul.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/paul.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--peter_yearsley.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/peter_yearsley.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--rafael.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/rafael.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--stuart_bell.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/stuart_bell.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--english_2026-04--vera.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english_2026-04/embeddings/vera.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--alba.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/alba.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--anna.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/anna.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--azelma.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/azelma.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--bill_boerst.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/bill_boerst.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--caro_davy.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/caro_davy.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--charles.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/charles.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--cosette.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/cosette.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--daan.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/daan.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--eponine.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/eponine.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--estelle.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/estelle.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--eve.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/eve.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--fantine.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/fantine.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--george.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/george.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--giovanni.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/giovanni.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--jane.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/jane.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--javert.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/javert.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--jean.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/jean.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--juergen.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/juergen.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--lola.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/lola.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--marius.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/marius.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--mary.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/mary.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--michael.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/michael.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--paul.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/paul.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--peter_yearsley.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/peter_yearsley.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--rafael.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/rafael.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--stuart_bell.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/stuart_bell.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    },
+    {
+      "ziel": "stimme--german--vera.safetensors",
+      "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/german/embeddings/vera.safetensors",
+      "herkunft": "kyutai/pocket-tts-without-voice-cloning (CC BY 4.0)"
+    }
+  ]
+}
