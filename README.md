@@ -26,20 +26,29 @@ Der Ablauf `spiegeln.yml` holt sie, rechnet SHA-256 je Datei und legt alles als
 Anhänge einer Veröffentlichung ab. Bei jedem weiteren Lauf vergleicht er gegen
 den vorigen Spiegel und schlägt Alarm, wenn sich etwas geändert hat.
 
+### Das deutsche Modell wird hier gebaut
+
+`umbau-deutsch.yml` setzt Kyutais deutsche Gewichte vom 1.10.2026 in die
+ONNX-Graphen des April-Exports — aus öffentlichen Quellen, ohne jedes Geheimnis.
+Nötig ist das, weil der verbreitete deutsche Export die **alten** Gewichte trägt
+und zu Kyutais heutigen Stimmdateien nicht passt; heraus käme Kauderwelsch.
+
+**Erst messen, dann ablegen:** Am Ende spricht der App-Kern mit dem echten
+Jürgen-Profil, Whisper hört zu, und unter 70 % erkannter Wörter wird nichts
+veröffentlicht. Der Ablauf ist in zwei Aufträge geteilt — der erste führt
+fremden Code aus (den App-Kern) und hat deshalb **keine Rechte**, der zweite legt
+nur ab und fasst keinen fremden Code an.
+
 ### Was hier NICHT liegt
 
-Das **umgebaute deutsche Modell** — Kyutais Gewichte vom 1.10.2026 in KevinAHMs
-Graphen vom 21.4.2026. Es entsteht in einem Ablauf des privaten Repositorys
-`Razzador/Smashed-Cloud`, und ein Ablauf kommt nur an sein eigenes Repository
-heran. Dort ist es als Veröffentlichung `modell-deutsch-N` gesichert, mit
-denselben Prüfsummen. Soll es auch hierher, gibt es zwei Wege:
+Die **Stimm-Encoder-Gewichte** von Kyutai — die liegen hinter einer Zustimmung
+(`kyutai/pocket-tts`) und werden hier nicht weitergegeben. Zum Klonen genügt
+KevinAHMs Encoder, der hier liegt und frei ist.
 
-1. ein Zugangsmerkmal mit Leserecht auf `Smashed-Cloud` als Geheimnis hier, oder
-2. der Umbau wird hier noch einmal gebaut — aus denselben öffentlichen Quellen,
-   dann ohne jedes Geheimnis und von Grund auf nachvollziehbar.
-
-Der zweite Weg ist der bessere; gemessen ist, dass er für alle sechs Sprachen
-funktionieren würde (alle 6-Schichten-Modelle tragen dieselben 214 Parameter).
+Und **die übrigen Sprachen** (Französisch, Spanisch, Italienisch, Portugiesisch,
+Niederländisch und die Community-Modelle). Sie kommen noch von ihrer Quelle. Wer
+eine davon aufnimmt, trägt sie in `quellen.json` ein — und, wenn die App sie
+prüfen soll, ihre Summen in `Pruefsummen.kt` der App.
 
 ## Herkunft und Rechte
 

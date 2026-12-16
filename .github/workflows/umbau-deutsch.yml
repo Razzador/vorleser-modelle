@@ -1,0 +1,429 @@
+name: Umbau Deutsch
+
+# Baut Kyutais neues deutsches Modell (1.10.2026) in das ONNX-Format der App -
+# hier, aus oeffentlichen Quellen, ohne jedes Geheimnis.
+#
+# Warum: Der verbreitete deutsche ONNX-Export (KevinAHM, April 2026) traegt die
+# ALTEN deutschen Gewichte; zu Kyutais heutigen Stimmdateien passen die nicht,
+# und heraus kommt Kauderwelsch. Der Weg: Die Graphen bleiben, die Gewichte
+# werden getauscht. Welcher Graph-Tensor welcher Kyutai-Parameter ist, liest der
+# Lauf am ENGLISCHEN Export ab - dort gehoeren Graph (April) und Kyutais
+# englische Gewichte (April) zusammen. Gemessen ist, dass das geht: Alle
+# 6-Schichten-Modelle tragen dieselben 214 Parameter mit identischen Formen.
+#
+# Uebernommen aus Razzador/Smashed-Cloud, `pocket-umbau-de.yml` - dort lief er
+# erprobt (Juergen 89 % bei Whisper). Hier liegt er, damit der Spiegel ohne das
+# private Repository auskommt: Alle Quellen sind oeffentlich, auch der App-Kern
+# (Glowing-Radiant/pocket-tts-android, MIT).
+#
+# **Erst messen, dann einbauen.** Am Ende spricht der App-Kern mit dem echten
+# Juergen-Profil, Whisper hoert zu, und unter 70 Prozent erkannter Woerter wird
+# nichts veroeffentlicht.
+#
+# Fuehrt fremden Code aus (den App-Kern), daher ohne Rechte und ohne
+# Geheimnisse. Veroeffentlicht wird in einem zweiten Auftrag, der keinen fremden
+# Code anfasst - deshalb die Teilung.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/umbau-deutsch.yml'
+
+permissions: {}
+
+env:
+  QUELL_REPO: Glowing-Radiant/pocket-tts-android
+  QUELL_STAND: 401555ac99ee4369933c1fc8aa8427ac69a585f3
+  GRADLE_FASSUNG: 8.14.3
+  STIMM_QUELLE: https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages
+  CLIP_QUELLE: https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a
+  ORT_DISABLE_TELEMETRY: "1"
+
+jobs:
+  umbauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions: {}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Platz schaffen
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Werkzeuge installieren
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet safetensors onnx onnxruntime numpy huggingface_hub faster-whisper soundfile
+
+      - name: Gewichte umpflanzen
+        run: |
+          python3 - <<'PY'
+          import os, shutil, sys
+          from collections import Counter
+          import numpy as np, onnx
+          from onnx import numpy_helper
+          from huggingface_hub import hf_hub_download
+          from safetensors.torch import load_file
+
+          KEVIN, KEVIN_REV = "KevinAHM/pocket-tts-onnx", "58a6d00cf13d239b6748cb0769f35c580a8f606c"
+          KYUTAI = "kyutai/pocket-tts-without-voice-cloning"
+          EN_REV = "d29db7978e464fb90cb3359ee0c69a273b9142cc"   # english_2026-04, passt zum April-Export
+          DE_REV = "1e08e6a23401048648a9fdcfde2f89348215c2a7"   # deutsches Modell vom 1.10.2026
+          # Ohne mimi_encoder: Er dient nur dem Stimmklonen, und Kyutais frei
+          # verfügbare Gewichte enthalten bewusst nicht den echten Encoder (Lauf 1:
+          # keine einzige Übereinstimmung). Für Kyutais Stimmdateien braucht es ihn nicht.
+          GRAPHEN = ["text_conditioner", "flow_lm_main", "flow_lm_flow", "mimi_decoder"]
+          AUS = "neu/german"
+          os.makedirs(AUS, exist_ok=True)
+
+          def kevin(sprache, datei):
+              return hf_hub_download(KEVIN, f"onnx/{sprache}/{datei}", revision=KEVIN_REV)
+
+          def kyutai(sprache, rev, datei="model.safetensors"):
+              return hf_hub_download(KYUTAI, f"languages/{sprache}/{datei}", revision=rev)
+
+          def gewichte(pfad):
+              return {k: v.float().numpy() for k, v in load_file(pfad).items()}
+
+          EN = gewichte(kyutai("english_2026-04", EN_REV))
+          DE = gewichte(kyutai("german", DE_REV))
+          gemeinsam = set(EN) & set(DE)
+          print(f"Kyutai-Parameter: englisch {len(EN)}, deutsch {len(DE)}, gleiche Namen {len(gemeinsam)}, "
+                f"gleiche Formen {sum(EN[k].shape == DE[k].shape for k in gemeinsam)}")
+          print("   nur englisch:", sorted(set(EN) - set(DE))[:8], " nur deutsch:", sorted(set(DE) - set(EN))[:8])
+          if set(EN) != set(DE) or any(EN[k].shape != DE[k].shape for k in gemeinsam):
+              sys.exit("Abbruch: Das neue deutsche Modell hat einen anderen Bau als das englische.")
+
+          nach_anzahl = {}
+          for k, a in EN.items():
+              nach_anzahl.setdefault(a.size, []).append(k)
+
+          def kern(form):
+              return tuple(d for d in form if d != 1)
+
+          def kandidaten(a):
+              treffer = []
+              for k in nach_anzahl.get(a.size, []):
+                  b = EN[k]
+                  for art, bb in ((("", b), ("T", b.T)) if b.ndim == 2 else (("", b),)):
+                      if kern(bb.shape) != kern(a.shape):
+                          continue
+                      bb = np.ascontiguousarray(bb).reshape(a.shape)
+                      if float(np.abs(a - bb).max()) <= 0.01 * (float(np.abs(bb).max()) + 1e-6):
+                          treffer.append((k, art))
+              return treffer
+
+          def wert(quelle, k, art, form):
+              b = quelle[k].T if art == "T" else quelle[k]
+              return np.ascontiguousarray(b).reshape(form).astype(np.float32)
+
+          def tensoren(modell):
+              for i in modell.graph.initializer:
+                  yield i.name, i
+              for n in modell.graph.node:
+                  if n.op_type == "Constant":
+                      for at in n.attribute:
+                          if at.name == "value":
+                              yield n.output[0], at.t
+
+          fehler = 0
+          genutzt = set()
+          for stamm in GRAPHEN:
+              e = onnx.load(kevin("english_2026-04", f"{stamm}.onnx"))
+              g = onnx.load(kevin("german", f"{stamm}.onnx"))
+              e_t, g_t = dict(tensoren(e)), dict(tensoren(g))
+              bau_gleich = (set(e_t) == set(g_t) and [n.op_type for n in e.graph.node] == [n.op_type for n in g.graph.node]
+                            and all(tuple(e_t[n].dims) == tuple(g_t[n].dims) for n in e_t))
+              zuordnung, konstant, probleme = {}, 0, []
+              for name, t in e_t.items():
+                  a = numpy_helper.to_array(t)
+                  if a.dtype != np.float32:
+                      continue
+                  tr = kandidaten(a) if a.size >= 16 else []
+                  # Kleine Tensoren (z. B. ein einzelner Bias) über den Namen, wenn der
+                  # Graph-Tensor wie der Kyutai-Parameter heißt und dessen Werte trägt.
+                  if not tr and name in EN and EN[name].size == a.size and kern(EN[name].shape) == kern(a.shape):
+                      b = EN[name].reshape(a.shape)
+                      if float(np.abs(a - b).max()) <= 0.01 * (float(np.abs(b).max()) + 1e-6):
+                          tr = [(name, "")]
+                  if len(tr) > 1:
+                      werte = [wert(DE, k, art, a.shape) for k, art in tr]
+                      if all(np.array_equal(werte[0], w) for w in werte[1:]):
+                          tr = tr[:1]
+                  if len(tr) == 1:
+                      zuordnung[name] = tr[0]
+                      continue
+                  ga = numpy_helper.to_array(g_t[name])
+                  if not tr and ga.shape == a.shape and np.array_equal(ga, a):
+                      konstant += 1          # gleich in beiden Sprachen und kein Gewicht: Bau-Konstante
+                  else:
+                      probleme.append(f"{name} {a.shape} Kandidaten={len(tr)}")
+              genutzt |= {k for k, _ in zuordnung.values()}
+              print(f"== {stamm}: Bau gleich={bau_gleich}, Gewichte zugeordnet {len(zuordnung)}, "
+                    f"Bau-Konstanten {konstant}, Probleme {len(probleme)}")
+              for p in probleme[:12]:
+                  print("   PROBLEM", p)
+              if not bau_gleich or probleme:
+                  fehler += 1
+                  continue
+              for name, (k, art) in zuordnung.items():
+                  t = g_t[name]
+                  t.CopyFrom(numpy_helper.from_array(wert(DE, k, art, tuple(t.dims)), name=t.name))
+              onnx.save(g, f"{AUS}/{stamm}.onnx")
+              del e, g, e_t, g_t
+
+          print(f"Kyutai-Parameter in den Graphen genutzt: {len(genutzt)} von {len(EN)}; ungenutzt (Beispiele): "
+                f"{sorted(set(EN) - genutzt)[:10]}")
+
+          # BOS vor der Stimme: ein eigener Parameter oder eine Zeile einer Tabelle.
+          # Nur für geklonte Stimmen nötig; Kyutais Stimmdateien enthalten ihn schon.
+          bos_en = np.load(kevin("english_2026-04", "bos_before_voice.npy"))
+          v = bos_en.astype(np.float32).reshape(-1)
+          tr = kandidaten(bos_en.astype(np.float32))
+          bos_de = None
+          if len(tr) == 1:
+              bos_de = wert(DE, *tr[0], bos_en.shape)
+          else:
+              for k, b in EN.items():
+                  if b.ndim == 2 and b.shape[1] == v.size:
+                      d = np.abs(b - v[None, :]).max(axis=1)
+                      i = int(d.argmin())
+                      if d[i] <= 0.01 * (float(np.abs(v).max()) + 1e-6):
+                          tr.append((k, f"Zeile {i}"))
+                          bos_de = DE[k][i].reshape(bos_en.shape)
+          print("BOS vor der Stimme:", tr or "nicht gefunden, alter BOS bleibt (betrifft nur geklonte Stimmen)")
+          if bos_de is not None and len(tr) == 1:
+              np.save(f"{AUS}/bos_before_voice.npy", bos_de.astype(bos_en.dtype))
+          else:
+              shutil.copy(kevin("german", "bos_before_voice.npy"), f"{AUS}/bos_before_voice.npy")
+          shutil.copy(kevin("german", "bundle.json"), f"{AUS}/bundle.json")
+          shutil.copy(kyutai("german", DE_REV, "tokenizer.model"), f"{AUS}/tokenizer.model")
+
+          # Quantisierung wie im englischen Export ablesen
+          q = onnx.load(kevin("english_2026-04", "flow_lm_main_int8.onnx"))
+          arten = Counter(n.op_type for n in q.graph.node)
+          print("int8-Vorbild, Quantisierungs-Knoten:", {k: arten[k] for k in ("DynamicQuantizeLinear", "MatMulInteger", "DequantizeLinear", "QuantizeLinear", "QLinearMatMul", "MatMulNBits")})
+          ganz = Counter(onnx.TensorProto.DataType.Name(i.data_type) for i in q.graph.initializer if i.data_type in (onnx.TensorProto.INT8, onnx.TensorProto.UINT8))
+          skalen = [tuple(i.dims) for i in q.graph.initializer if i.name.endswith("_scale")]
+          print("int8-Vorbild:", arten.most_common(6), dict(ganz), "Skalen-Formen:", Counter(skalen).most_common(3))
+          with open("quant.txt", "w") as f:
+              f.write(("QInt8" if ganz.get("INT8", 0) >= ganz.get("UINT8", 0) else "QUInt8") + " "
+                      + ("1" if any(len(s) == 1 and s[0] > 1 for s in skalen) else "0"))
+          print("Umbau", "FEHLGESCHLAGEN" if fehler else "fertig", "->", sorted(os.listdir(AUS)))
+          sys.exit(1 if fehler else 0)
+          PY
+
+      - name: Auf int8 bringen wie das Vorbild
+        run: |
+          python3 - <<'PY'
+          from collections import Counter
+          import onnx
+          from onnxruntime.quantization import quantize_dynamic, QuantType
+          art, kanal = open("quant.txt").read().split()
+          for stamm in ["flow_lm_main", "flow_lm_flow"]:
+              # Nur MatMul, wie im Vorbild (26 Gewichte in flow_lm_main); keine Tabellen.
+              quantize_dynamic(f"neu/german/{stamm}.onnx", f"neu/german/{stamm}_int8.onnx",
+                               weight_type=getattr(QuantType, art), per_channel=(kanal == "1"),
+                               op_types_to_quantize=["MatMul"])
+              m = onnx.load(f"neu/german/{stamm}_int8.onnx")
+              ops = Counter(n.op_type for n in m.graph.node)
+              ganz = sum(1 for i in m.graph.initializer if i.data_type in (onnx.TensorProto.INT8, onnx.TensorProto.UINT8))
+              print(stamm, "->", art, "je Kanal" if kanal == "1" else "je Tensor",
+                    {k: ops[k] for k in ("DynamicQuantizeLinear", "MatMulInteger", "DequantizeLinear")}, "int8-Tensoren", ganz)
+          PY
+          ls -l neu/german
+
+      - name: Stimmen holen
+        run: |
+          set -u
+          mkdir -p stimmen/de aus
+          for s in juergen anna; do
+            curl -fsSL --retry 3 -o "stimmen/de/$s.safetensors" "$STIMM_QUELLE/german/embeddings/$s.safetensors"
+          done
+          curl -fsSL --retry 3 -o stimmen/alba_clip.wav "$CLIP_QUELLE/alba-mackenna/casual.wav" || rm -f stimmen/alba_clip.wav
+
+      - name: Quelle der App holen, genau diesen Stand
+        run: |
+          set -u
+          git init -q quelle
+          git -C quelle fetch -q --depth 1 "https://github.com/${QUELL_REPO}.git" "${QUELL_STAND}"
+          git -C quelle checkout -q --detach FETCH_HEAD
+          test "$(git -C quelle rev-parse HEAD)" = "$QUELL_STAND"
+
+      - name: Gradle von gradle.org holen und Prüfsumme vergleichen
+        run: |
+          set -u
+          grep -q "distributions/gradle-${GRADLE_FASSUNG}-" quelle/gradle/wrapper/gradle-wrapper.properties
+          rm -f quelle/gradlew quelle/gradlew.bat quelle/gradle/wrapper/gradle-wrapper.jar
+          cd "$RUNNER_TEMP"
+          adresse="https://services.gradle.org/distributions/gradle-${GRADLE_FASSUNG}-bin.zip"
+          curl -fsSL --retry 3 -o gradle.zip "$adresse"
+          soll="$(curl -fsSL --retry 3 "${adresse}.sha256")"
+          echo "${soll}  gradle.zip" | sha256sum -c -
+          unzip -q gradle.zip
+          echo "$RUNNER_TEMP/gradle-${GRADLE_FASSUNG}/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: App-Kern mit dem neuen Modell sprechen lassen
+        working-directory: quelle
+        env:
+          DIAG_MODELL: ${{ github.workspace }}/neu/german
+          DIAG_STIMMEN: ${{ github.workspace }}/stimmen
+          DIAG_AUS: ${{ github.workspace }}/aus
+        run: |
+          cat > core/src/test/kotlin/dev/pockettts/core/UmbauTest.kt <<'KT'
+          package dev.pockettts.core
+
+          import org.junit.Test
+          import java.io.File
+
+          class UmbauTest {
+              private val modell = File(System.getenv("DIAG_MODELL"))
+              private val stimmen = File(System.getenv("DIAG_STIMMEN"))
+              private val aus = File(System.getenv("DIAG_AUS")).apply { mkdirs() }
+              private val de = "Gern, ich schaue kurz nach. Morgen um neun Uhr hast du das Teammeeting, danach ist bis zwölf Uhr alles frei."
+
+              private fun lauf(name: String, opts: EngineOptions, stimme: (PocketTtsEngine) -> VoicePrompt?) {
+                  try {
+                      PocketTtsEngine(modell, opts).use { eng ->
+                          val p = stimme(eng) ?: run { println("DIAG $name: Stimme fehlt"); return }
+                          eng.conditionVoice(p).use { v ->
+                              val (audio, st) = eng.synthesizeToAudio(de, v, SynthesisParams(seed = 42))
+                              Wav.write(File(aus, "$name.wav"), audio)
+                              println("DIAG $name: ${"%.2f".format(st.audioSeconds)} s, ${st.frames} Frames, erster Ton ${st.firstAudioMs} ms, ${"%.2f".format(st.speedFactor)}x")
+                          }
+                      }
+                  } catch (t: Throwable) {
+                      println("DIAG $name: FEHLER ${t::class.simpleName}: ${t.message}")
+                  }
+              }
+
+              @Test
+              fun umbau() {
+                  val int8 = EngineOptions(lmThreads = 2, decoderThreads = 2)
+                  val fp32 = EngineOptions(lmThreads = 2, decoderThreads = 2, precision = EngineOptions.Precision.FP32)
+                  val zustand = { n: String -> { _: PocketTtsEngine -> File(stimmen, "de/$n.safetensors").takeIf { it.exists() }?.let { VoicePrompt.State.load(it) } } }
+                  lauf("neu_juergen_int8", int8, zustand("juergen"))
+                  lauf("neu_juergen_fp32", fp32, zustand("juergen"))
+                  lauf("neu_anna_int8", int8, zustand("anna"))
+              }
+          }
+          KT
+          gradle --no-daemon --console=plain :core:test --tests 'dev.pockettts.core.UmbauTest' 2>&1 | tee "$RUNNER_TEMP/test.log" | grep -E 'DIAG|FAIL|BUILD|Exception|error:' || true
+
+      - name: Spracherkennung hört zu
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          import numpy as np, soundfile as sf
+          from faster_whisper import WhisperModel
+          modell = WhisperModel("small", device="cpu", compute_type="int8")
+          vorlage = "Gern, ich schaue kurz nach. Morgen um neun Uhr hast du das Teammeeting, danach ist bis zwölf Uhr alles frei."
+          woerter = lambda s: re.findall(r"[a-zäöüß]+", s.lower())
+          ergebnisse, zeilen = {}, []
+          for pfad in sorted(glob.glob("aus/*.wav")):
+              x, sr = sf.read(pfad, dtype="float32")
+              x = np.nan_to_num(x.mean(axis=1) if x.ndim > 1 else x)
+              pegel = 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9) if len(x) else -120
+              x16 = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), x).astype(np.float32) if len(x) else np.zeros(1600, np.float32)
+              gehoert = " ".join(s.text.strip() for s in modell.transcribe(x16, language="de", beam_size=5)[0])
+              treffer = len(set(woerter(vorlage)) & set(woerter(gehoert))) / len(set(woerter(vorlage)))
+              name = os.path.basename(pfad)[:-4]
+              ergebnisse[name] = treffer
+              zeilen.append(f"{name}: {treffer:.0%} der Wörter, {len(x) / sr:.1f} s, Pegel {pegel:.1f} dBFS; hört: „{gehoert}“")
+              print(f"{name}: {len(x) / sr:.1f} s, Pegel {pegel:.1f} dBFS, Wort-Treffer {treffer:.0%}")
+              print(f"   hört: {gehoert}")
+          with open("pruefung.txt", "w") as f:
+              f.write("\n".join(zeilen) + "\n")
+          # Sperre: Ohne verständlichen Jürgen geht nichts weiter (auch keine App).
+          if ergebnisse.get("neu_juergen_int8", 0) < 0.7:
+              raise SystemExit("Jürgen ist mit dem umgebauten Modell nicht verständlich genug (unter 70 % der Wörter).")
+          PY
+
+      - name: Neues Modell und Hörproben ablegen
+        if: always()
+        run: |
+          mkdir -p ablage/german
+          for f in bundle.json tokenizer.model bos_before_voice.npy text_conditioner.onnx flow_lm_main_int8.onnx flow_lm_flow_int8.onnx mimi_decoder.onnx; do
+            if [ -f "neu/german/$f" ]; then cp "neu/german/$f" ablage/german/; fi
+          done
+          cp aus/*.wav ablage/ 2>/dev/null || true
+          cp pruefung.txt ablage/ 2>/dev/null || true
+          (cd ablage/german && sha256sum * > SHA256SUMS) || true
+          du -sh ablage
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-deutsch-neu
+          path: ablage
+          if-no-files-found: warn
+          retention-days: 5
+
+  # Zweiter Auftrag: nur noch ablegen. Er fasst keinen fremden Code an, deshalb
+  # darf er als Einziger schreiben.
+  veroeffentlichen:
+    needs: umbauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pocket-deutsch-neu
+          path: ablage
+
+      - name: Veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ls -l ablage/german
+          test -f ablage/german/flow_lm_main_int8.onnx
+          marke="umbau-deutsch-${{ github.run_number }}"
+          {
+            echo "# Deutsches Modell, hier gebaut"
+            echo
+            echo "Kyutais deutsche Gewichte vom 1.10.2026, gesetzt in die ONNX-Graphen"
+            echo "des April-Exports. Gebaut von \`umbau-deutsch.yml\` in diesem"
+            echo "Repository, aus oeffentlichen Quellen, ohne Geheimnis."
+            echo
+            echo "**Gemessen vor dem Ablegen:** Der App-Kern spricht mit dem echten"
+            echo "Juergen-Profil, Whisper hoert zu. Unter 70 Prozent erkannter Woerter"
+            echo "waere dieser Lauf abgebrochen. Was er gehoert hat:"
+            echo
+            echo '```'
+            cat ablage/pruefung.txt 2>/dev/null || echo "(keine Pruefung abgelegt)"
+            echo '```'
+            echo
+            echo "## Herkunft und Rechte"
+            echo
+            echo "- Gewichte: Kyutai, \`kyutai/pocket-tts-without-voice-cloning\`, CC BY 4.0"
+            echo "- ONNX-Graphen: KevinAHM, \`KevinAHM/pocket-tts-onnx\`, CC BY 4.0"
+            echo "- Kern zum Messen: \`Glowing-Radiant/pocket-tts-android\`, MIT"
+            echo "- **Geaendert gegenueber beiden Quellen:** die Gewichte des einen in"
+            echo "  die Graphen des anderen gesetzt, Name fuer Name, Form fuer Form,"
+            echo "  danach auf int8 gebracht wie das englische Vorbild."
+            echo
+            echo "## Pruefsummen"
+            echo
+            echo '```'
+            cat ablage/german/SHA256SUMS
+            echo '```'
+          } > hinweis.md
+          gh release create "$marke" ablage/german/* ablage/*.wav ablage/pruefung.txt \
+            --repo "${{ github.repository }}" \
+            --title "Umbau Deutsch ${{ github.run_number }}" \
+            --notes-file hinweis.md
+          echo "Veroeffentlicht als $marke"
